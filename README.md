@@ -31,7 +31,6 @@ installer.
 - [Health Checks](#health-checks)
 - [Backups and Restore](#backups-and-restore)
 - [Limitations and Differences](#limitations-and-differences)
-- [Package Signing](#package-signing)
 - [Quick Reference for AI Consumers](#quick-reference-for-ai-consumers)
 
 ---
@@ -55,9 +54,8 @@ Startup order, each step waiting for the ones before it:
    `prepare` creates the data directories on the `main` volume, copies in the
    placeholder files the image ships in them without overwriting anything, and
    sets owner `wavelog:www-data` and group write, as upstream's Dockerfile does.
-2. **`database-grants`** (oneshot) makes sure the `wavelog` database account
-   accepts TCP connections from `127.0.0.1` and `%`, which a restored dump does
-   not provide.
+2. **`database-grants`** (oneshot) ensures Wavelog can authenticate to MariaDB
+   over TCP, including after an older restore that created only a socket login.
 3. **`install`** (oneshot, as `wavelog`) runs the helper's `install` mode. With
    `config.php` present it does nothing. Otherwise it does what upstream's web
    installer does, from the account stored by Create Admin Account: creates the
@@ -154,6 +152,9 @@ with the entered callsign, locator and DXCC entity.
 
 ## Actions
 
+Four actions: one to set Wavelog up, one to recover a locked-out account, and
+two that change settings the package owns.
+
 - **Create Admin Account** — run once, before the first start; it is hidden
   once `config.php` exists and refuses to run if it does. Takes username,
   email, callsign, grid square, city, DXCC entity, time zone and optional
@@ -178,6 +179,8 @@ with the entered callsign, locator and DXCC entity.
 
 ## Tasks
 
+Two tasks. Only the first blocks starting the service.
+
 - **Create Admin Account** (`critical`) — raised while neither `config.php`
   exists nor an account is stored, which is the state after install. Running
   the action clears it. It returns only if both are gone again.
@@ -187,6 +190,8 @@ with the entered callsign, locator and DXCC entity.
   Clears when a current address is chosen.
 
 ## Health Checks
+
+One readiness check per daemon; a failure names the daemon that is down.
 
 - **Database** (`mariadb` daemon) — passes when MariaDB listens on port 3306.
   Grace period 2 minutes, which covers MariaDB creating its data directory on
@@ -201,14 +206,15 @@ with the entered callsign, locator and DXCC entity.
 
 ## Backups and Restore
 
-`withMariadbDump`: a logical dump of the `wavelog` database (restorable on
-either architecture), plus the whole `main` volume. That includes `config.php`
-with Wavelog's encryption key, so the cron token and anything Wavelog encrypted
-with it stay valid after a restore. Restore rebuilds the `database` volume from
-the dump; the `database-grants` oneshot then restores TCP access for the
-`wavelog` account on the first start. Nothing is excluded.
+`withMariadbDump` takes a SQL dump of the Wavelog database and copies the
+whole `main` volume. This includes `config.php` with Wavelog's encryption
+key; the cron token and anything Wavelog encrypted with it stay valid after
+restore. Restore rebuilds the `database` volume from the dump. The
+`database-grants` oneshot ensures TCP access before Wavelog starts.
 
 ## Limitations and Differences
+
+What differs from a Wavelog installed with upstream's web installer.
 
 1. **No web installer.** The first account and station come from Create Admin
    Account; Wavelog's language for it is English, changeable in the account
@@ -223,10 +229,6 @@ the dump; the `database-grants` oneshot then restores TCP access for the
    set up in Wavelog's own admin settings, not from StartOS.
 6. **The same address for every link.** Wavelog cannot build links from the
    address a page was opened at; it always uses the primary URL.
-
-## Package Signing
-
-Builds of this package that I publish on the Cryptosquid Registry are signed with my StartOS package signing key (Ed25519). The key, with a signature of it by my Cryptosquid GPG key and instructions to verify it, is at [The-Cryptosquid/The-Cryptosquid](https://github.com/The-Cryptosquid/The-Cryptosquid#startos-package-signing-key).
 
 ## Quick Reference for AI Consumers
 
@@ -271,5 +273,4 @@ tasks:
 health_checks:
   - mariadb
   - wavelog
-backup: mariadb dump of `wavelog` + main volume
 ```

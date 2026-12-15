@@ -2,10 +2,7 @@ import { storeJson } from './fileModels/store.json'
 import { sdk } from './sdk'
 import { databaseName, databaseUser } from './utils'
 
-// A logical dump of the database, so a backup restores on a server of either
-// architecture, plus the whole main volume: Wavelog's config files (with the
-// encryption key its cron token derives from), uploads, user data, eQSL card
-// images and the package's settings.
+// A replacement s9pk must restore dumps on reused backup targets.
 export const { createBackup, restoreInit } = sdk.setupBackups(async () =>
   sdk.Backups.withMariadbDump({
     imageId: 'mariadb',

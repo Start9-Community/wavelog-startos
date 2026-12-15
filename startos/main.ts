@@ -18,9 +18,7 @@ import {
   webroot,
 } from './utils'
 
-// The SDK's MariaDB restore recreates the dump account for socket logins only,
-// with root's password set to the account's. Wavelog connects over TCP, so make
-// sure the account exists for 127.0.0.1 and '%' on every start.
+// SDK 4.1.0 restores leave Wavelog without a TCP account.
 const grantSql = `
   CREATE USER IF NOT EXISTS '${databaseUser}'@'%' IDENTIFIED BY '$APP_PASSWORD';
   ALTER USER '${databaseUser}'@'%' IDENTIFIED BY '$APP_PASSWORD';
@@ -87,12 +85,20 @@ exit 0
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Wavelog!'))
 
-  const store = await storeJson.read().const(effects)
+  const store = await storeJson
+    .read((s) => ({
+      databaseRootPassword: s.databaseRootPassword,
+      databasePassword: s.databasePassword,
+      callbook: s.callbook,
+    }))
+    .const(effects)
   if (!store?.databaseRootPassword || !store.databasePassword) {
     throw new Error(i18n('The package settings file is missing.'))
   }
-  const installed = !!(await configPhp.read((c) => !!c).const(effects))
-  if (!installed && !store.setup) {
+  // Read once: the first start writes config.php and init then clears setup.
+  const installed = !!(await configPhp.read((c) => !!c).once())
+  const setup = await storeJson.read((s) => s.setup).once()
+  if (!installed && !setup) {
     throw new Error(i18n('Run Create Admin Account before starting Wavelog.'))
   }
   const baseUrl = await primaryUrl.bestUsable(effects).const()
@@ -183,7 +189,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         user: 'wavelog',
         env: {
           ...databaseEnv(store.databasePassword),
-          ...(store.setup ? setupEnv(store.setup) : {}),
+          ...(setup ? setupEnv(setup) : {}),
         },
       },
       requires: ['database-grants', 'prepare'],

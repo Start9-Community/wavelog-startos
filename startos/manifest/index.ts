@@ -5,7 +5,7 @@ export const manifest = setupManifest({
   id: 'wavelog',
   title: 'Wavelog',
   license: 'MIT',
-  packageRepo: 'https://github.com/The-Cryptosquid/wavelog-startos',
+  packageRepo: 'https://github.com/Start9-Community/wavelog-startos',
   upstreamRepo: 'https://github.com/wavelog/wavelog',
   marketingUrl: 'https://www.wavelog.org',
   donationUrl: null,

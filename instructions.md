@@ -31,7 +31,7 @@ In Wavelog, create an API key under **API Keys** in the account menu. Give the p
 ### Actions
 
 - **Create Admin Account**: sets up your first account and station before the first start. Once Wavelog is set up, it no longer appears.
-- **Reset Password**: gives an account a new random password, if someone is locked out. Wavelog must be running. The old password stops working right away. You can also change your password in Wavelog under your account.
+- **Reset Password**: gives an account a new random password, if someone is locked out. The old password stops working right away. You can also change your password in Wavelog under your account.
 - **Set Primary URL**: chooses the address Wavelog uses in its links and API addresses. Saving restarts Wavelog.
 - **Callbook Lookup**: turns on callsign lookups while you log, which fill in name, QTH and locator. Enable QRZ.com, HamQTH, QRZCQ.com or QRZ.ru with your login, or QRZCALL.EU with an access token. If you enable several, they are tried in that order. Saving restarts Wavelog.
 
