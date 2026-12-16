@@ -11,9 +11,6 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   `install/` on every bump (see `UPDATING.md`); never re-enable the installer instead.
 - Never edit Wavelog's `config.php` from TypeScript. Package-owned settings reach it only as
   `WAVELOG_*` environment variables read by the StartOS block the helper appends.
-- `storeJson.merge` unions arrays instead of replacing them, which is why the callbook choice
-  is derived from which logins are set rather than stored as a list. Don't add arrays to
-  `store.json` that need shrinking.
 - Test the helper against the real image before packing: run MariaDB and the Wavelog image
   in Docker and call `php startos-wavelog.php install|reset|hash` with the `WL_*` variables
   from `startos/utils.ts`. Use `--entrypoint php`: the image's entrypoint needs root.
