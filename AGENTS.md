@@ -6,6 +6,8 @@ Develop it inside a StartOS packaging workspace created by `start-cli s9pk init-
 which provides the packaging guide and agent context one level up. If you're reading this in a
 bare clone with no workspace, the full guide is at <https://docs.start9.com/packaging>.
 
+## This repo
+
 - `assets/startos-wavelog.php` replaces upstream's web installer, which must never run: it is
   open to the first visitor and asks for the database password. Keep it in step with upstream's
   `install/` on every bump (see `UPDATING.md`); never re-enable the installer instead.
