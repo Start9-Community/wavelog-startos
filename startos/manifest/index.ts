@@ -17,14 +17,14 @@ export const manifest = setupManifest({
     wavelog: {
       source: {
         dockerTag:
-          'ghcr.io/wavelog/wavelog:3.2.6@sha256:731be913e9197584fbd6323bbc230625320b81cbdc1bd754b8055e816e4ebc94',
+          'ghcr.io/wavelog/wavelog:3.2.7@sha256:6f08d288d45a93f0f5cd45ca4c392effb1b960e3f9715f1b3b0c27cdaa05b39d',
       },
       arch: ['x86_64', 'aarch64'],
     },
     mariadb: {
       source: {
         dockerTag:
-          'mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24',
+          'mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8',
       },
       arch: ['x86_64', 'aarch64'],
     },
